@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ankapi/main.dart';
 
 void main() {
+  test('stores the optional E2E key in app settings', () async {
+    SharedPreferences.setMockInitialValues({});
+
+    await GokapiConfig.save(
+      url: 'https://gokapi.example.com',
+      apiKey: 'api-key',
+      e2eKey: 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=',
+      language: 'en',
+      themeMode: 'system',
+      useMaterialYou: true,
+    );
+    final config = await GokapiConfig.load();
+
+    expect(config.e2eKey, 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=');
+  });
+
   test('English is the default language and five languages are available', () {
     expect(AppStrings.text('homeTitle', 'en'), 'Ankapi files');
     expect(AppStrings.supportedLanguages,

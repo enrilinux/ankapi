@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:ankapi/gokapi_e2e.dart';
@@ -5,12 +6,41 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('decodes the Base64 E2E key used by Gokapi', () {
+    final key = List<int>.generate(32, (index) => index);
+    final encodedKey = base64Encode(key);
+    expect(decodeGokapiE2eKey(encodedKey), key);
+    expect(
+      decodeGokapiE2eKey(encodedKey.replaceAll('=', '')),
+      key,
+    );
+    expect(
+      decodeGokapiE2eKey(
+        encodedKey
+            .replaceAll('+', '-')
+            .replaceAll('/', '_')
+            .replaceAll('=', ''),
+      ),
+      key,
+    );
+    expect(
+      () => decodeGokapiE2eKey(base64Encode([1, 2, 3])),
+      throwsA(isA<FormatException>()),
+    );
+    expect(
+      () => decodeGokapiE2eKey('not a Base64 key'),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
   test('decrypts Gokapi E2E metadata and reads its Gob file index', () async {
     final key = Uint8List.fromList(List<int>.generate(32, (index) => index));
     final nonce = Uint8List.fromList(
       List<int>.generate(12, (index) => index + 10),
     );
-    final gob = _gobFileIndex();
+    final gob = base64Decode(
+      'Df+BAgEC/4IAAf+AAAA8fwMBAQdFMkVGaWxlAf+AAAEEAQRVdWlkAQwAAQJJZAEMAAEIRmlsZW5hbWUBDAABBkNpcGhlcgEKAAAATf+CAAEBC3VwbG9hZC11dWlkAQtmaWxlLWlkLTEyMwEKcmVwb3J0LnR4dAEgAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEA',
+    );
     final encrypted = await AesGcm.with256bits().encrypt(
       gob,
       secretKey: SecretKey(key),
@@ -26,7 +56,7 @@ void main() {
     expect(files, hasLength(1));
     expect(files.single.id, 'file-id-123');
     expect(files.single.filename, 'report.txt');
-    expect(files.single.cipher, List<int>.generate(32, (index) => 255 - index));
+    expect(files.single.cipher, List<int>.filled(32, 1));
   });
 
   test('decrypts Gokapi SIO AES-GCM blocks', () async {
@@ -42,6 +72,21 @@ void main() {
     expect(decrypted, plaintext);
   });
 
+  test('decrypts a file encrypted by Gokapi SIO in Go', () async {
+    final key =
+        Uint8List.fromList(List<int>.generate(32, (index) => index + 1));
+    final encrypted = base64Decode(
+      'NBH7ubZ0eTijuEnr5155MQdDlN3ofEMm/eQp8WskvYq+Gy9e9wGDJatR4Ppqe4M=',
+    );
+
+    final decrypted = await decryptGokapiE2eFile(
+      encrypted,
+      key,
+    );
+
+    expect(decrypted, 'Gokapi SIO compatibility vector'.codeUnits);
+  });
+
   test('rejects a truncated or malformed E2E file block', () async {
     final key =
         Uint8List.fromList(List<int>.generate(32, (index) => index + 1));
@@ -51,55 +96,6 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
-}
-
-Uint8List _gobFileIndex() {
-  final file = <int>[];
-  _writeStringField(file, 'upload-uuid');
-  _writeStringField(file, 'file-id-123');
-  _writeStringField(file, 'report.txt');
-  file.add(1);
-  final cipher = List<int>.generate(32, (index) => 255 - index);
-  file.addAll(_gobUnsigned(cipher.length));
-  file.addAll(cipher);
-  file.add(0);
-
-  final value = <int>[
-    ..._gobSigned(65),
-    0,
-    1,
-    ...file,
-  ];
-  final typeDefinition = <int>[..._gobSigned(-65), 0];
-  return Uint8List.fromList([
-    ..._gobUnsigned(typeDefinition.length),
-    ...typeDefinition,
-    ..._gobUnsigned(value.length),
-    ...value,
-  ]);
-}
-
-void _writeStringField(List<int> output, String value) {
-  final bytes = value.codeUnits;
-  output.add(1);
-  output.addAll(_gobUnsigned(bytes.length));
-  output.addAll(bytes);
-}
-
-List<int> _gobUnsigned(int value) {
-  if (value <= 0x7f) return [value];
-  final bytes = <int>[];
-  var remaining = value;
-  while (remaining > 0) {
-    bytes.insert(0, remaining & 0xff);
-    remaining >>= 8;
-  }
-  return [256 - bytes.length, ...bytes];
-}
-
-List<int> _gobSigned(int value) {
-  final encoded = value >= 0 ? value << 1 : ((~value) << 1) | 1;
-  return _gobUnsigned(encoded);
 }
 
 Future<Uint8List> _encryptSio(List<int> plaintext, List<int> key) async {

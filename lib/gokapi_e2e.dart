@@ -36,6 +36,14 @@ Future<List<GokapiE2eFile>> decryptGokapiE2eInfo({
   return _decodeE2eFileGob(cleartext);
 }
 
+Uint8List decodeGokapiE2eKey(String value) {
+  final key = base64.decode(base64.normalize(value.trim()));
+  if (key.length != 32) {
+    throw const FormatException('The Gokapi E2E key must contain 32 bytes.');
+  }
+  return Uint8List.fromList(key);
+}
+
 Future<Uint8List> decryptGokapiE2eFile(
   List<int> ciphertext,
   List<int> cipher,

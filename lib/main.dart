@@ -18,12 +18,14 @@ void main() async {
 class GokapiConfig {
   static const _urlKey = 'gokapi_url';
   static const _apiKeyKey = 'gokapi_api_key';
+  static const _e2eKeyKey = 'gokapi_e2e_key';
   static const _languageKey = 'gokapi_language';
   static const _themeModeKey = 'ankapi_theme_mode';
   static const _materialYouKey = 'ankapi_material_you';
 
   final String url;
   final String apiKey;
+  final String e2eKey;
   final String language;
   final String themeMode;
   final bool useMaterialYou;
@@ -31,6 +33,7 @@ class GokapiConfig {
   const GokapiConfig({
     this.url = '',
     this.apiKey = '',
+    this.e2eKey = '',
     this.language = 'en',
     this.themeMode = 'system',
     this.useMaterialYou = true,
@@ -53,6 +56,7 @@ class GokapiConfig {
     return GokapiConfig(
       url: prefs.getString(_urlKey) ?? '',
       apiKey: prefs.getString(_apiKeyKey) ?? '',
+      e2eKey: prefs.getString(_e2eKeyKey) ?? '',
       language: prefs.getString(_languageKey) ?? 'en',
       themeMode: prefs.getString(_themeModeKey) ?? 'system',
       useMaterialYou: prefs.getBool(_materialYouKey) ?? true,
@@ -62,6 +66,7 @@ class GokapiConfig {
   static Future<void> save({
     required String url,
     required String apiKey,
+    required String e2eKey,
     required String language,
     required String themeMode,
     required bool useMaterialYou,
@@ -78,6 +83,7 @@ class GokapiConfig {
 
     await prefs.setString(_urlKey, sanitizedUrl);
     await prefs.setString(_apiKeyKey, apiKey.trim());
+    await prefs.setString(_e2eKeyKey, e2eKey.trim());
     await prefs.setString(_languageKey, selectedLanguage);
     await prefs.setString(_themeModeKey, selectedThemeMode);
     await prefs.setBool(_materialYouKey, useMaterialYou);
@@ -132,11 +138,16 @@ class AppStrings {
       'downloadPermissionRequired': 'The API key needs DOWNLOAD permission.',
       'e2eKeyTitle': 'End-to-end encrypted file',
       'e2eKeyHint':
-          'Enter the key saved during Gokapi E2E setup. Ankapi does not store it.',
+          'Enter the Base64 key saved during Gokapi E2E setup. You can save it in Settings.',
       'e2eKeyPrompt': 'Gokapi E2E key',
+      'e2eKeySetting': 'Gokapi E2E key (Base64)',
+      'e2eKeySettingHint':
+          'Optional. Saved on this device and used automatically for E2E downloads.',
       'e2eKeyRequired': 'Enter the Gokapi E2E key to continue.',
       'e2eKeyInvalid':
-          'The E2E key is invalid or the file metadata could not be decrypted.',
+          'The E2E key could not decrypt Gokapi metadata. Check that you copied the setup key.',
+      'e2eFileInvalid':
+          'The downloaded file failed its E2E integrity check. Try downloading it again.',
       'e2ePermissionRequired':
           'The API key needs UPLOAD permission to read E2E metadata.',
       'e2eMetadataUnavailable':
@@ -193,11 +204,16 @@ class AppStrings {
           'La chiave API deve avere il permesso DOWNLOAD.',
       'e2eKeyTitle': 'File con cifratura end-to-end',
       'e2eKeyHint':
-          'Inserisci la chiave salvata durante la configurazione E2E di Gokapi. Ankapi non la conserva.',
+          'Inserisci la chiave Base64 salvata durante la configurazione E2E di Gokapi. Puoi salvarla nelle impostazioni.',
       'e2eKeyPrompt': 'Chiave E2E Gokapi',
+      'e2eKeySetting': 'Chiave E2E Gokapi (Base64)',
+      'e2eKeySettingHint':
+          'Facoltativa. Salvata sul dispositivo e usata automaticamente per i download E2E.',
       'e2eKeyRequired': 'Inserisci la chiave E2E di Gokapi per continuare.',
       'e2eKeyInvalid':
-          'La chiave E2E non è valida oppure i metadati non sono decifrabili.',
+          'La chiave E2E non riesce a decifrare i metadati Gokapi. Verifica di aver copiato la chiave di configurazione.',
+      'e2eFileInvalid':
+          'Il file scaricato non supera il controllo di integrità E2E. Prova a scaricarlo di nuovo.',
       'e2ePermissionRequired':
           'La chiave API deve avere il permesso UPLOAD per leggere i metadati E2E.',
       'e2eMetadataUnavailable':
@@ -254,11 +270,16 @@ class AppStrings {
           'La clave API necesita el permiso DOWNLOAD.',
       'e2eKeyTitle': 'Archivo cifrado de extremo a extremo',
       'e2eKeyHint':
-          'Introduce la clave guardada durante la configuración E2E de Gokapi. Ankapi no la guarda.',
+          'Introduce la clave Base64 guardada durante la configuración E2E de Gokapi. Puedes guardarla en Ajustes.',
       'e2eKeyPrompt': 'Clave E2E de Gokapi',
+      'e2eKeySetting': 'Clave E2E de Gokapi (Base64)',
+      'e2eKeySettingHint':
+          'Opcional. Se guarda en este dispositivo y se usa automáticamente para descargas E2E.',
       'e2eKeyRequired': 'Introduce la clave E2E de Gokapi para continuar.',
       'e2eKeyInvalid':
-          'La clave E2E no es válida o no se pudieron descifrar los metadatos.',
+          'La clave E2E no pudo descifrar los metadatos de Gokapi. Comprueba que copiaste la clave de configuración.',
+      'e2eFileInvalid':
+          'El archivo descargado no superó la comprobación de integridad E2E. Intenta descargarlo de nuevo.',
       'e2ePermissionRequired':
           'La clave API necesita el permiso UPLOAD para leer los metadatos E2E.',
       'e2eMetadataUnavailable':
@@ -314,11 +335,16 @@ class AppStrings {
           'La clé API doit disposer de la permission DOWNLOAD.',
       'e2eKeyTitle': 'Fichier chiffré de bout en bout',
       'e2eKeyHint':
-          'Saisissez la clé enregistrée lors de la configuration E2E de Gokapi. Ankapi ne la conserve pas.',
+          'Saisissez la clé Base64 enregistrée lors de la configuration E2E de Gokapi. Vous pouvez la sauvegarder dans les paramètres.',
       'e2eKeyPrompt': 'Clé E2E Gokapi',
+      'e2eKeySetting': 'Clé E2E Gokapi (Base64)',
+      'e2eKeySettingHint':
+          'Facultative. Enregistrée sur cet appareil et utilisée automatiquement pour les téléchargements E2E.',
       'e2eKeyRequired': 'Saisissez la clé E2E Gokapi pour continuer.',
       'e2eKeyInvalid':
-          'La clé E2E est invalide ou les métadonnées n’ont pas pu être déchiffrées.',
+          'La clé E2E n’a pas pu déchiffrer les métadonnées Gokapi. Vérifiez que vous avez copié la clé de configuration.',
+      'e2eFileInvalid':
+          'Le fichier téléchargé n’a pas passé le contrôle d’intégrité E2E. Réessayez de le télécharger.',
       'e2ePermissionRequired':
           'La clé API doit disposer de la permission UPLOAD pour lire les métadonnées E2E.',
       'e2eMetadataUnavailable':
@@ -374,11 +400,16 @@ class AppStrings {
           'Der API-Schlüssel benötigt die Berechtigung DOWNLOAD.',
       'e2eKeyTitle': 'Ende-zu-Ende-verschlüsselte Datei',
       'e2eKeyHint':
-          'Gib den Schlüssel aus der Gokapi-E2E-Einrichtung ein. Ankapi speichert ihn nicht.',
+          'Gib den Base64-Schlüssel aus der Gokapi-E2E-Einrichtung ein. Du kannst ihn in den Einstellungen speichern.',
       'e2eKeyPrompt': 'Gokapi-E2E-Schlüssel',
+      'e2eKeySetting': 'Gokapi-E2E-Schlüssel (Base64)',
+      'e2eKeySettingHint':
+          'Optional. Wird auf diesem Gerät gespeichert und automatisch für E2E-Downloads verwendet.',
       'e2eKeyRequired': 'Gib den Gokapi-E2E-Schlüssel ein, um fortzufahren.',
       'e2eKeyInvalid':
-          'Der E2E-Schlüssel ist ungültig oder die Metadaten konnten nicht entschlüsselt werden.',
+          'Der E2E-Schlüssel konnte die Gokapi-Metadaten nicht entschlüsseln. Prüfe, ob du den Einrichtungsschlüssel kopiert hast.',
+      'e2eFileInvalid':
+          'Die heruntergeladene Datei hat die E2E-Integritätsprüfung nicht bestanden. Versuche den Download erneut.',
       'e2ePermissionRequired':
           'Der API-Schlüssel benötigt UPLOAD, um E2E-Metadaten zu lesen.',
       'e2eMetadataUnavailable':
@@ -479,6 +510,7 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
   bool _isCheckingConfig = true;
   String _baseUrl = '';
   String _apiKey = '';
+  String _e2eKey = '';
   String _language = 'en';
   String _themeMode = 'system';
   bool _useMaterialYou = true;
@@ -506,6 +538,7 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
     setState(() {
       _baseUrl = config.normalizedUrl;
       _apiKey = config.apiKey.trim();
+      _e2eKey = config.e2eKey.trim();
       _language = config.normalizedLanguage;
       _themeMode = config.normalizedThemeMode;
       _useMaterialYou = config.useMaterialYou;
@@ -529,6 +562,7 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
         builder: (_) => GokapiSettingsPage(
           initialUrl: _baseUrl,
           initialApiKey: _apiKey,
+          initialE2eKey: _e2eKey,
           initialLanguage: _language,
           initialThemeMode: _themeMode,
           initialUseMaterialYou: _useMaterialYou,
@@ -714,12 +748,12 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
   }
 
   Future<GokapiE2eFile> _loadE2eFileInfo(String id, String key) async {
-    final keyBytes = base64.decode(key.trim());
-    if (keyBytes.length != 32) {
-      throw const FormatException('Invalid Gokapi E2E key length.');
-    }
+    final keyBytes = decodeGokapiE2eKey(key);
 
-    final headers = {'apikey': _apiKey};
+    final headers = {
+      'apikey': _apiKey,
+      'content-type': 'application/json',
+    };
     final lockResponse = await http.get(
       Uri.parse('$_baseUrl/api/e2e/mutex/lock'),
       headers: headers,
@@ -728,11 +762,13 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
       throw const _E2ePermissionDenied();
     }
     if (lockResponse.statusCode != 200) {
-      throw StateError('E2E lock failed: ${lockResponse.statusCode}');
+      throw StateError(
+        'E2E lock failed: ${lockResponse.statusCode} ${lockResponse.body}',
+      );
     }
 
     try {
-      final response = await http.get(
+      final response = await http.post(
         Uri.parse('$_baseUrl/api/e2e/get'),
         headers: headers,
       );
@@ -740,7 +776,9 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
         throw const _E2ePermissionDenied();
       }
       if (response.statusCode != 200) {
-        throw StateError('E2E metadata failed: ${response.statusCode}');
+        throw StateError(
+          'E2E metadata failed: ${response.statusCode} ${response.body}',
+        );
       }
 
       final metadata = jsonDecode(response.body);
@@ -756,11 +794,16 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
         throw const _E2eMetadataNotFound();
       }
 
-      final files = await decryptGokapiE2eInfo(
-        key: keyBytes,
-        nonce: base64.decode(metadata['nonce'] as String),
-        ciphertext: base64.decode(metadata['content'] as String),
-      );
+      final List<GokapiE2eFile> files;
+      try {
+        files = await decryptGokapiE2eInfo(
+          key: keyBytes,
+          nonce: base64.decode(metadata['nonce'] as String),
+          ciphertext: base64.decode(metadata['content'] as String),
+        );
+      } on SecretBoxAuthenticationError {
+        throw const _E2eKeyMismatch();
+      }
       for (final file in files) {
         if (file.id == id) return file;
       }
@@ -788,9 +831,13 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
     try {
       GokapiE2eFile? e2eFile;
       if (file['IsEndToEndEncrypted'] == true) {
-        final e2eKey = await _promptE2eKey();
-        if (!mounted || e2eKey == null) return;
+        var e2eKey = _e2eKey;
         if (e2eKey.isEmpty) {
+          final promptedKey = await _promptE2eKey();
+          if (!mounted || promptedKey == null) return;
+          e2eKey = promptedKey;
+        }
+        if (e2eKey.trim().isEmpty) {
           _showError(_text('e2eKeyRequired'));
           return;
         }
@@ -815,9 +862,19 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
         return;
       }
 
-      final fileBytes = e2eFile == null
-          ? response.bodyBytes
-          : await decryptGokapiE2eFile(response.bodyBytes, e2eFile.cipher);
+      final Uint8List fileBytes;
+      if (e2eFile == null) {
+        fileBytes = response.bodyBytes;
+      } else {
+        try {
+          fileBytes = await decryptGokapiE2eFile(
+            response.bodyBytes,
+            e2eFile.cipher,
+          );
+        } on SecretBoxAuthenticationError {
+          throw const _E2eFileAuthenticationFailed();
+        }
+      }
       final downloadName = (e2eFile?.filename ?? name)
           .replaceAll('/', '_')
           .replaceAll('\\', '_');
@@ -832,8 +889,10 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
       _showError(_text('e2ePermissionRequired'));
     } on _E2eMetadataNotFound {
       _showError(_text('e2eMetadataUnavailable'));
-    } on SecretBoxAuthenticationError {
+    } on _E2eKeyMismatch {
       _showError(_text('e2eKeyInvalid'));
+    } on _E2eFileAuthenticationFailed {
+      _showError(_text('e2eFileInvalid'));
     } on FormatException {
       _showError(_text('e2eKeyInvalid'));
     } catch (error) {
@@ -1008,6 +1067,14 @@ String? parseGokapiDownloadUrl(String responseBody) {
   } on FormatException {
     return null;
   }
+}
+
+class _E2eKeyMismatch implements Exception {
+  const _E2eKeyMismatch();
+}
+
+class _E2eFileAuthenticationFailed implements Exception {
+  const _E2eFileAuthenticationFailed();
 }
 
 class _E2ePermissionDenied implements Exception {
@@ -1194,6 +1261,7 @@ class _UploadOptionsDialogState extends State<UploadOptionsDialog> {
 class GokapiSettingsPage extends StatefulWidget {
   final String initialUrl;
   final String initialApiKey;
+  final String initialE2eKey;
   final String initialLanguage;
   final String initialThemeMode;
   final bool initialUseMaterialYou;
@@ -1202,6 +1270,7 @@ class GokapiSettingsPage extends StatefulWidget {
     super.key,
     required this.initialUrl,
     required this.initialApiKey,
+    required this.initialE2eKey,
     required this.initialLanguage,
     required this.initialThemeMode,
     required this.initialUseMaterialYou,
@@ -1214,6 +1283,7 @@ class GokapiSettingsPage extends StatefulWidget {
 class _GokapiSettingsPageState extends State<GokapiSettingsPage> {
   late final TextEditingController _urlController;
   late final TextEditingController _apiKeyController;
+  late final TextEditingController _e2eKeyController;
   late String _selectedLanguage;
   late String _selectedThemeMode;
   late bool _useMaterialYou;
@@ -1225,6 +1295,7 @@ class _GokapiSettingsPageState extends State<GokapiSettingsPage> {
     super.initState();
     _urlController = TextEditingController(text: widget.initialUrl);
     _apiKeyController = TextEditingController(text: widget.initialApiKey);
+    _e2eKeyController = TextEditingController(text: widget.initialE2eKey);
     _selectedLanguage = AppStrings.supportedLanguages.contains(
       widget.initialLanguage,
     )
@@ -1238,12 +1309,14 @@ class _GokapiSettingsPageState extends State<GokapiSettingsPage> {
   void dispose() {
     _urlController.dispose();
     _apiKeyController.dispose();
+    _e2eKeyController.dispose();
     super.dispose();
   }
 
   Future<void> _saveSettings() async {
     final url = _urlController.text.trim();
     final apiKey = _apiKeyController.text.trim();
+    final e2eKey = _e2eKeyController.text.trim();
 
     if (url.isEmpty || apiKey.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1255,9 +1328,24 @@ class _GokapiSettingsPageState extends State<GokapiSettingsPage> {
       return;
     }
 
+    if (e2eKey.isNotEmpty) {
+      try {
+        decodeGokapiE2eKey(e2eKey);
+      } on FormatException {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(_text('e2eKeyInvalid')),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+    }
+
     await GokapiConfig.save(
       url: url,
       apiKey: apiKey,
+      e2eKey: e2eKey,
       language: _selectedLanguage,
       themeMode: _selectedThemeMode,
       useMaterialYou: _useMaterialYou,
@@ -1361,6 +1449,18 @@ class _GokapiSettingsPageState extends State<GokapiSettingsPage> {
               obscureText: true,
               decoration: InputDecoration(
                 labelText: _text('apiKey'),
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _e2eKeyController,
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: InputDecoration(
+                labelText: _text('e2eKeySetting'),
+                helperText: _text('e2eKeySettingHint'),
                 border: const OutlineInputBorder(),
               ),
             ),
