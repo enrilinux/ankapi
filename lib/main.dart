@@ -1,10 +1,13 @@
 import 'dart:convert';
 
+import 'package:cryptography/cryptography.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'gokapi_e2e.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -121,8 +124,17 @@ class AppStrings {
       'downloadSuccess': 'File saved',
       'downloadFailed': 'Could not download file',
       'downloadPermissionRequired': 'The API key needs DOWNLOAD permission.',
-      'downloadUnsupportedEncryption':
-          'End-to-end encrypted files are not supported.',
+      'e2eKeyTitle': 'End-to-end encrypted file',
+      'e2eKeyHint':
+          'Enter the key saved during Gokapi E2E setup. Ankapi does not store it.',
+      'e2eKeyPrompt': 'Gokapi E2E key',
+      'e2eKeyRequired': 'Enter the Gokapi E2E key to continue.',
+      'e2eKeyInvalid':
+          'The E2E key is invalid or the file metadata could not be decrypted.',
+      'e2ePermissionRequired':
+          'The API key needs UPLOAD permission to read E2E metadata.',
+      'e2eMetadataUnavailable':
+          'No E2E decryption metadata was found for this file.',
       'settingsTitle': 'Ankapi settings',
       'language': 'Language',
       'themeMode': 'Appearance',
@@ -168,8 +180,17 @@ class AppStrings {
       'downloadFailed': 'Impossibile scaricare il file',
       'downloadPermissionRequired':
           'La chiave API deve avere il permesso DOWNLOAD.',
-      'downloadUnsupportedEncryption':
-          'I file con cifratura end-to-end non sono supportati.',
+      'e2eKeyTitle': 'File con cifratura end-to-end',
+      'e2eKeyHint':
+          'Inserisci la chiave salvata durante la configurazione E2E di Gokapi. Ankapi non la conserva.',
+      'e2eKeyPrompt': 'Chiave E2E Gokapi',
+      'e2eKeyRequired': 'Inserisci la chiave E2E di Gokapi per continuare.',
+      'e2eKeyInvalid':
+          'La chiave E2E non è valida oppure i metadati non sono decifrabili.',
+      'e2ePermissionRequired':
+          'La chiave API deve avere il permesso UPLOAD per leggere i metadati E2E.',
+      'e2eMetadataUnavailable':
+          'Metadati di decrittazione E2E non trovati per questo file.',
       'settingsTitle': 'Impostazioni Ankapi',
       'language': 'Lingua',
       'themeMode': 'Aspetto',
@@ -215,8 +236,17 @@ class AppStrings {
       'downloadFailed': 'No se pudo descargar el archivo',
       'downloadPermissionRequired':
           'La clave API necesita el permiso DOWNLOAD.',
-      'downloadUnsupportedEncryption':
-          'No se admiten archivos cifrados de extremo a extremo.',
+      'e2eKeyTitle': 'Archivo cifrado de extremo a extremo',
+      'e2eKeyHint':
+          'Introduce la clave guardada durante la configuración E2E de Gokapi. Ankapi no la guarda.',
+      'e2eKeyPrompt': 'Clave E2E de Gokapi',
+      'e2eKeyRequired': 'Introduce la clave E2E de Gokapi para continuar.',
+      'e2eKeyInvalid':
+          'La clave E2E no es válida o no se pudieron descifrar los metadatos.',
+      'e2ePermissionRequired':
+          'La clave API necesita el permiso UPLOAD para leer los metadatos E2E.',
+      'e2eMetadataUnavailable':
+          'No se encontraron metadatos E2E para descifrar este archivo.',
       'settingsTitle': 'Configuración de Ankapi',
       'language': 'Idioma',
       'themeMode': 'Apariencia',
@@ -261,8 +291,17 @@ class AppStrings {
       'downloadFailed': 'Impossible de télécharger le fichier',
       'downloadPermissionRequired':
           'La clé API doit disposer de la permission DOWNLOAD.',
-      'downloadUnsupportedEncryption':
-          'Les fichiers chiffrés de bout en bout ne sont pas pris en charge.',
+      'e2eKeyTitle': 'Fichier chiffré de bout en bout',
+      'e2eKeyHint':
+          'Saisissez la clé enregistrée lors de la configuration E2E de Gokapi. Ankapi ne la conserve pas.',
+      'e2eKeyPrompt': 'Clé E2E Gokapi',
+      'e2eKeyRequired': 'Saisissez la clé E2E Gokapi pour continuer.',
+      'e2eKeyInvalid':
+          'La clé E2E est invalide ou les métadonnées n’ont pas pu être déchiffrées.',
+      'e2ePermissionRequired':
+          'La clé API doit disposer de la permission UPLOAD pour lire les métadonnées E2E.',
+      'e2eMetadataUnavailable':
+          'Aucune métadonnée E2E de déchiffrement trouvée pour ce fichier.',
       'settingsTitle': 'Paramètres Ankapi',
       'language': 'Langue',
       'themeMode': 'Apparence',
@@ -307,8 +346,17 @@ class AppStrings {
       'downloadFailed': 'Datei konnte nicht heruntergeladen werden',
       'downloadPermissionRequired':
           'Der API-Schlüssel benötigt die Berechtigung DOWNLOAD.',
-      'downloadUnsupportedEncryption':
-          'Ende-zu-Ende-verschlüsselte Dateien werden nicht unterstützt.',
+      'e2eKeyTitle': 'Ende-zu-Ende-verschlüsselte Datei',
+      'e2eKeyHint':
+          'Gib den Schlüssel aus der Gokapi-E2E-Einrichtung ein. Ankapi speichert ihn nicht.',
+      'e2eKeyPrompt': 'Gokapi-E2E-Schlüssel',
+      'e2eKeyRequired': 'Gib den Gokapi-E2E-Schlüssel ein, um fortzufahren.',
+      'e2eKeyInvalid':
+          'Der E2E-Schlüssel ist ungültig oder die Metadaten konnten nicht entschlüsselt werden.',
+      'e2ePermissionRequired':
+          'Der API-Schlüssel benötigt UPLOAD, um E2E-Metadaten zu lesen.',
+      'e2eMetadataUnavailable':
+          'Keine E2E-Entschlüsselungsmetadaten für diese Datei gefunden.',
       'settingsTitle': 'Ankapi-Einstellungen',
       'language': 'Sprache',
       'themeMode': 'Darstellung',
@@ -596,20 +644,126 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
     }
   }
 
+  Future<String?> _promptE2eKey() {
+    var enteredKey = '';
+    return showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(_text('e2eKeyTitle')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_text('e2eKeyHint')),
+            const SizedBox(height: 16),
+            TextField(
+              autofocus: true,
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              onChanged: (value) => enteredKey = value.trim(),
+              decoration: InputDecoration(labelText: _text('e2eKeyPrompt')),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(_text('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, enteredKey),
+            child: Text(_text('continue')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<GokapiE2eFile> _loadE2eFileInfo(String id, String key) async {
+    final keyBytes = base64.decode(key.trim());
+    if (keyBytes.length != 32) {
+      throw const FormatException('Invalid Gokapi E2E key length.');
+    }
+
+    final headers = {'apikey': _apiKey};
+    final lockResponse = await http.get(
+      Uri.parse('$_baseUrl/api/e2e/mutex/lock'),
+      headers: headers,
+    );
+    if (lockResponse.statusCode == 401 || lockResponse.statusCode == 403) {
+      throw const _E2ePermissionDenied();
+    }
+    if (lockResponse.statusCode != 200) {
+      throw StateError('E2E lock failed: ${lockResponse.statusCode}');
+    }
+
+    try {
+      final response = await http.get(
+        Uri.parse('$_baseUrl/api/e2e/get'),
+        headers: headers,
+      );
+      if (response.statusCode == 401 || response.statusCode == 403) {
+        throw const _E2ePermissionDenied();
+      }
+      if (response.statusCode != 200) {
+        throw StateError('E2E metadata failed: ${response.statusCode}');
+      }
+
+      final metadata = jsonDecode(response.body);
+      if (metadata is! Map<String, dynamic> ||
+          metadata['version'] != 1 ||
+          metadata['content'] is! String ||
+          metadata['nonce'] is! String) {
+        throw const FormatException('Gokapi E2E is not configured.');
+      }
+      final availableFiles = metadata['availablefiles'];
+      if (availableFiles is List &&
+          !availableFiles.map((fileId) => fileId.toString()).contains(id)) {
+        throw const _E2eMetadataNotFound();
+      }
+
+      final files = await decryptGokapiE2eInfo(
+        key: keyBytes,
+        nonce: base64.decode(metadata['nonce'] as String),
+        ciphertext: base64.decode(metadata['content'] as String),
+      );
+      for (final file in files) {
+        if (file.id == id) return file;
+      }
+      throw const _E2eMetadataNotFound();
+    } finally {
+      try {
+        await http.get(
+          Uri.parse('$_baseUrl/api/e2e/mutex/unlock'),
+          headers: headers,
+        );
+      } catch (error) {
+        debugPrint('E2E: failed to release metadata lock: $error');
+      }
+    }
+  }
+
   Future<void> _downloadFile(
     String id,
     String name,
     Map<String, dynamic> file,
   ) async {
     if (!_hasConfig || id == 'N/A') return;
-    if (file['RequiresClientSideDecryption'] == true ||
-        file['IsEndToEndEncrypted'] == true) {
-      _showError(_text('downloadUnsupportedEncryption'));
-      return;
-    }
 
     setState(() => _downloadingFileId = id);
     try {
+      GokapiE2eFile? e2eFile;
+      if (file['IsEndToEndEncrypted'] == true) {
+        final e2eKey = await _promptE2eKey();
+        if (!mounted || e2eKey == null) return;
+        if (e2eKey.isEmpty) {
+          _showError(_text('e2eKeyRequired'));
+          return;
+        }
+        e2eFile = await _loadE2eFileInfo(id, e2eKey);
+      }
+
       final response = await http.get(
         Uri.parse('$_baseUrl/api/files/download/${Uri.encodeComponent(id)}'),
         headers: {
@@ -628,13 +782,27 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
         return;
       }
 
+      final fileBytes = e2eFile == null
+          ? response.bodyBytes
+          : await decryptGokapiE2eFile(response.bodyBytes, e2eFile.cipher);
+      final downloadName = (e2eFile?.filename ?? name)
+          .replaceAll('/', '_')
+          .replaceAll('\\', '_');
       final savedFile = await FilePicker.saveFile(
-        fileName: name,
-        bytes: response.bodyBytes,
+        fileName: downloadName,
+        bytes: fileBytes,
         mimeType:
             response.headers['content-type'] ?? 'application/octet-stream',
       );
       if (savedFile != null) _showSuccess(_text('downloadSuccess'));
+    } on _E2ePermissionDenied {
+      _showError(_text('e2ePermissionRequired'));
+    } on _E2eMetadataNotFound {
+      _showError(_text('e2eMetadataUnavailable'));
+    } on SecretBoxAuthenticationError {
+      _showError(_text('e2eKeyInvalid'));
+    } on FormatException {
+      _showError(_text('e2eKeyInvalid'));
     } catch (error) {
       _showError('${_text('downloadFailed')}: $error');
     } finally {
@@ -760,6 +928,14 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
           : null,
     );
   }
+}
+
+class _E2ePermissionDenied implements Exception {
+  const _E2ePermissionDenied();
+}
+
+class _E2eMetadataNotFound implements Exception {
+  const _E2eMetadataNotFound();
 }
 
 class UploadOptions {
