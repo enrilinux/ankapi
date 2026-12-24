@@ -14,6 +14,28 @@ void main() {
     expect(AppStrings.text('homeTitle', 'unknown'), 'Ankapi files');
   });
 
+  test('reads the download URL returned by Gokapi after upload', () {
+    expect(
+      parseGokapiDownloadUrl(
+        '{"Result":"OK","FileInfo":{"UrlDownload":"https://files.example/d?id=123"}}',
+      ),
+      'https://files.example/d?id=123',
+    );
+    expect(
+      parseGokapiDownloadUrl(
+        '{"fileInfo":{"urlDownload":"https://files.example/d?id=456"}}',
+      ),
+      'https://files.example/d?id=456',
+    );
+    expect(
+      parseGokapiDownloadUrl(
+        '{"FileInfo":{"UrlDownload":"javascript:alert(1)"}}',
+      ),
+      isNull,
+    );
+    expect(parseGokapiDownloadUrl('invalid JSON'), isNull);
+  });
+
   testWidgets('upload options default to five downloads and seven days', (
     tester,
   ) async {

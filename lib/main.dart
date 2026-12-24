@@ -4,6 +4,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -102,6 +103,11 @@ class AppStrings {
       'noFiles': 'No files found',
       'setConfigFirst': 'Set the URL and API key first.',
       'uploadSuccess': 'Upload successful',
+      'copyLink': 'Copy link',
+      'linkCopied': 'Link copied',
+      'copyLinkFailed': 'Could not copy the link',
+      'uploadLinkUnavailable':
+          'Upload succeeded, but Gokapi did not return a download link.',
       'uploadFailed': 'Upload failed',
       'uploadOptions': 'Upload options',
       'downloadLimit': 'Download limit',
@@ -156,6 +162,11 @@ class AppStrings {
       'noFiles': 'Nessun file trovato',
       'setConfigFirst': 'Configura prima URL e API key.',
       'uploadSuccess': 'Caricamento completato',
+      'copyLink': 'Copia link',
+      'linkCopied': 'Link copiato',
+      'copyLinkFailed': 'Impossibile copiare il link',
+      'uploadLinkUnavailable':
+          'Caricamento riuscito, ma Gokapi non ha restituito un link di download.',
       'uploadFailed': 'Caricamento non riuscito',
       'uploadOptions': 'Opzioni di caricamento',
       'downloadLimit': 'Limite di download',
@@ -212,6 +223,11 @@ class AppStrings {
       'noFiles': 'No se encontraron archivos',
       'setConfigFirst': 'Configura primero la URL y la clave API.',
       'uploadSuccess': 'Carga completada',
+      'copyLink': 'Copiar enlace',
+      'linkCopied': 'Enlace copiado',
+      'copyLinkFailed': 'No se pudo copiar el enlace',
+      'uploadLinkUnavailable':
+          'La carga se completó, pero Gokapi no devolvió un enlace de descarga.',
       'uploadFailed': 'Error al cargar',
       'uploadOptions': 'Opciones de carga',
       'downloadLimit': 'Límite de descargas',
@@ -268,6 +284,11 @@ class AppStrings {
       'noFiles': 'Aucun fichier trouvé',
       'setConfigFirst': 'Définissez d’abord l’URL et la clé API.',
       'uploadSuccess': 'Envoi réussi',
+      'copyLink': 'Copier le lien',
+      'linkCopied': 'Lien copié',
+      'copyLinkFailed': 'Impossible de copier le lien',
+      'uploadLinkUnavailable':
+          'Envoi réussi, mais Gokapi n’a pas renvoyé de lien de téléchargement.',
       'uploadFailed': 'Échec de l’envoi',
       'uploadOptions': 'Options d’envoi',
       'downloadLimit': 'Limite de téléchargements',
@@ -323,6 +344,11 @@ class AppStrings {
       'noFiles': 'Keine Dateien gefunden',
       'setConfigFirst': 'Bitte zuerst URL und API-Schlüssel festlegen.',
       'uploadSuccess': 'Upload erfolgreich',
+      'copyLink': 'Link kopieren',
+      'linkCopied': 'Link kopiert',
+      'copyLinkFailed': 'Link konnte nicht kopiert werden',
+      'uploadLinkUnavailable':
+          'Upload erfolgreich, aber Gokapi hat keinen Download-Link zurückgegeben.',
       'uploadFailed': 'Upload fehlgeschlagen',
       'uploadOptions': 'Upload-Optionen',
       'downloadLimit': 'Download-Limit',
@@ -601,8 +627,15 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
       final response = await http.Response.fromStream(streamedResponse);
       debugPrint('Upload: Gokapi responded with HTTP ${response.statusCode}.');
       if (response.statusCode == 200 || response.statusCode == 201) {
-        _showSuccess(_text('uploadSuccess'));
+        final downloadUrl = parseGokapiDownloadUrl(response.body);
         await _fetchFiles();
+        if (downloadUrl == null) {
+          _showSuccess(
+            '${_text('uploadSuccess')}. ${_text('uploadLinkUnavailable')}',
+          );
+        } else {
+          _showUploadSuccess(downloadUrl);
+        }
       } else {
         final responseDetails = response.body.length > 1000
             ? response.body.substring(0, 1000)
@@ -824,6 +857,30 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
     ).showSnackBar(SnackBar(content: Text(msg), backgroundColor: Colors.green));
   }
 
+  void _showUploadSuccess(String downloadUrl) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(_text('uploadSuccess')),
+        backgroundColor: Colors.green,
+        action: SnackBarAction(
+          label: _text('copyLink'),
+          onPressed: () => _copyDownloadUrl(downloadUrl),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _copyDownloadUrl(String downloadUrl) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: downloadUrl));
+      _showSuccess(_text('linkCopied'));
+    } catch (error) {
+      debugPrint('Upload: failed to copy download URL: $error');
+      _showError(_text('copyLinkFailed'));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isCheckingConfig) {
@@ -927,6 +984,29 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
             )
           : null,
     );
+  }
+}
+
+String? parseGokapiDownloadUrl(String responseBody) {
+  try {
+    final response = jsonDecode(responseBody);
+    if (response is! Map<String, dynamic>) return null;
+    final fileInfo = response['FileInfo'] ?? response['fileInfo'];
+    if (fileInfo is! Map<String, dynamic>) return null;
+    final value = fileInfo['UrlDownload'] ?? fileInfo['urlDownload'];
+    if (value is! String || value.trim().isEmpty) return null;
+
+    final url = value.trim();
+    final uri = Uri.tryParse(url);
+    if (uri == null ||
+        !uri.hasAuthority ||
+        uri.host.isEmpty ||
+        (uri.scheme != 'http' && uri.scheme != 'https')) {
+      return null;
+    }
+    return url;
+  } on FormatException {
+    return null;
   }
 }
 
