@@ -33,6 +33,27 @@ void main() {
     );
   });
 
+  test('recognizes Gokapi versions without E2E mutex routes', () {
+    expect(
+      isGokapiE2eMutexUnsupported(
+        400,
+        '{"Result":"error","ErrorMessage":"Invalid request"}',
+      ),
+      isTrue,
+    );
+    expect(
+      isGokapiE2eMutexUnsupported(
+        400,
+        '{"Result":"error","ErrorMessage":"Invalid API key"}',
+      ),
+      isFalse,
+    );
+    expect(
+      isGokapiE2eMutexUnsupported(403, 'Invalid request'),
+      isFalse,
+    );
+  });
+
   test('decrypts Gokapi E2E metadata and reads its Gob file index', () async {
     final key = Uint8List.fromList(List<int>.generate(32, (index) => index));
     final nonce = Uint8List.fromList(

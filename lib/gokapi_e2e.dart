@@ -44,6 +44,9 @@ Uint8List decodeGokapiE2eKey(String value) {
   return Uint8List.fromList(key);
 }
 
+bool isGokapiE2eMutexUnsupported(int statusCode, String responseBody) =>
+    statusCode == 400 && responseBody.toLowerCase().contains('invalid request');
+
 Future<Uint8List> decryptGokapiE2eFile(
   List<int> ciphertext,
   List<int> cipher,

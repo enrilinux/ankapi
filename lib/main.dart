@@ -761,7 +761,12 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
     if (lockResponse.statusCode == 401 || lockResponse.statusCode == 403) {
       throw const _E2ePermissionDenied();
     }
-    if (lockResponse.statusCode != 200) {
+    final hasE2eMutex = lockResponse.statusCode == 200;
+    if (!hasE2eMutex &&
+        !isGokapiE2eMutexUnsupported(
+          lockResponse.statusCode,
+          lockResponse.body,
+        )) {
       throw StateError(
         'E2E lock failed: ${lockResponse.statusCode} ${lockResponse.body}',
       );
@@ -809,13 +814,15 @@ class _GokapiHomePageState extends State<GokapiHomePage> {
       }
       throw const _E2eMetadataNotFound();
     } finally {
-      try {
-        await http.get(
-          Uri.parse('$_baseUrl/api/e2e/mutex/unlock'),
-          headers: headers,
-        );
-      } catch (error) {
-        debugPrint('E2E: failed to release metadata lock: $error');
+      if (hasE2eMutex) {
+        try {
+          await http.get(
+            Uri.parse('$_baseUrl/api/e2e/mutex/unlock'),
+            headers: headers,
+          );
+        } catch (error) {
+          debugPrint('E2E: failed to release metadata lock: $error');
+        }
       }
     }
   }

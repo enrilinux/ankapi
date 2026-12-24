@@ -10,7 +10,7 @@ Ankapi lets you connect to a Gokapi server, browse its files, and upload or dele
 - Browse uploaded files and see their IDs and remaining downloads.
 - Upload files with a configurable download limit, expiration date, and optional password using Android's system file picker. Copy the download link from the upload confirmation; delete files from the server.
 - Download files from the Gokapi instance, including files uploaded by other clients. Downloads use the available download allowance.
-- Download Gokapi end-to-end encrypted (E2E) files. Set the Base64 E2E key in Settings to use it automatically, or enter it when prompted. Ankapi decrypts files on the device and stores the optional key in the app's local preferences.
+- Download Gokapi end-to-end encrypted (E2E) files, including on Gokapi 2.2.4 where the E2E mutex API is unavailable. Set the Base64 E2E key in Settings to use it automatically, or enter it when prompted. Ankapi decrypts files on the device and stores the optional key in the app's local preferences.
 - Choose **System**, **Light**, or **Dark** appearance.
 - Choose **Normal** Material styling or **Material You** with Android dynamic colors when available.
 - Interface languages: English (default), Italian, Spanish, French, and German.
